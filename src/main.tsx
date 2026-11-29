@@ -14,7 +14,7 @@ import './feedback.css'
 import './menu-overrides.css'
 import './replay.css'
 
-const APP_VERSION = '0.25'
+const APP_VERSION = '0.26'
 document.title = 'Terrace Wars — Block gegen Block.'
 const loadingMessages = [
   'Fäuste werden bandagiert',
