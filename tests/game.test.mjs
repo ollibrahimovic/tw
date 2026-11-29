@@ -108,6 +108,27 @@ test('AI does not target a destroyed pub with rockets', () => {
     rectCenter(TILE_BUILDINGS.bluePubOne),
   )
 })
+test('arena Ultras engage each other instead of running through each other', () => {
+  let g = newGame([0], [0], true, [0])
+  g.hype = 99
+  g.redHype = 99
+  g = deploy(g, 0, 30, 22, 'blue')
+  g = deploy(g, 0, 70, 22, 'red')
+  for (let i = 0; i < 180; i++) g = tick(g, .05, () => .1)
+  assert.ok(g.units.every(unit => unit.card.name === 'Der Ultra'), 'both sides spawned Ultras')
+  assert.ok(g.units.every(unit => unit.hp < cards[0].hp), 'the Ultras exchanged melee damage')
+  assert.ok(g.units.every(unit => unit.state === 'attack' || unit.state === 'siege'), 'the Ultras did not simply pass through')
+})
+test('campaign deployments use copied card data while arena keeps base cards', () => {
+  const arena = deploy(newGame([0]), 0, 30, 22)
+  const campaign = newCampaignGame([0])
+  campaign.hype = 10
+  const station = campaign.campaign.stations[0]
+  const campaignUnit = deploy(campaign, 0, station.x, station.y).units[0]
+  assert.equal(arena.units[0].card, cards[0])
+  assert.notEqual(campaignUnit.card, cards[0])
+  assert.equal(campaignUnit.card.name, cards[0].name)
+})
 test('Nachwuchs deploys fifteen tiny fast units with the configured stats', () => {
   const g = deploy(newGame([21]), 0, 30, 22)
   assert.equal(g.units.length, 15)
@@ -491,9 +512,8 @@ test('units expose their upward-facing back and Ultra hits create a blood splash
   assert.equal(g.units[0].facingBack, true)
   g.units.push({ ...g.units[0], id: 900, side: 'red', x: g.units[0].x + 1, y: g.units[0].y, hp: 1000 })
   g = tick(g, .05)
-  // The unit had already locked its pub before the enemy spawned, so the
-  // late spawn must not distract it.
-  assert.equal(g.blood.length, 0)
+  // A nearby enemy must interrupt a building march in the arena.
+  assert.ok(g.blood.length > 0)
 })
 
 test('nearby units spread sideways instead of occupying the same spot', () => {
